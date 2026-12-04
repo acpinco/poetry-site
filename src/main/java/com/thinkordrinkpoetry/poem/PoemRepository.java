@@ -12,4 +12,8 @@ public interface PoemRepository extends JpaRepository<Poem, UUID> {
     List<Poem> findAllByOrderByUpdatedAtDescIdDesc(Pageable page);
 
     List<Poem> findByPoetIdOrderByUpdatedAtDesc(UUID poetId);
+
+    boolean existsByPoetIdAndTitleAndBody(UUID poetId, String title, String body);
+
+    boolean existsByPoetIdAndTitleAndBodyAndIdNot(UUID poetId, String title, String body, UUID id);
 }
