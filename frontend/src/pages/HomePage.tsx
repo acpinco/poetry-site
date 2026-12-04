@@ -4,11 +4,7 @@ import { ApiError, getJson, isAbort, sendJson } from "../api";
 import BrowseSidebar from "../home/BrowseSidebar";
 import HomeHeader from "../home/HomeHeader";
 import { resolveListView, type ListKind } from "../home/listView";
-import {
-  DesktopPoemReader,
-  HomeFooter,
-  MobilePoemReader,
-} from "../home/PoemReader";
+import { DesktopPoemReader, MobilePoemReader } from "../home/PoemReader";
 import type {
   DisplayedPoem,
   OwnedPoem,
@@ -19,6 +15,7 @@ import type {
   SearchResults,
 } from "../home/types";
 import { useSession } from "../session";
+import { SiteFooter } from "../SiteFooter";
 import { DESKTOP_QUERY, useMediaQuery } from "../useMediaQuery";
 
 const SEARCH_DELAY_MS = 700;
@@ -428,7 +425,7 @@ export default function HomePage() {
             <p className="text-muted">No poems are available yet.</p>
           )}
         </section>
-        <HomeFooter onNavigate={navigate} viewer={viewer} />
+        <SiteFooter />
       </main>
     );
 
@@ -482,7 +479,7 @@ export default function HomePage() {
               viewerPoetId={viewerPoetId}
             />
           </div>
-          <HomeFooter onNavigate={navigate} viewer={viewer} />
+          <SiteFooter />
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -499,7 +496,7 @@ export default function HomePage() {
             poemOfTheDay={poemOfTheDay}
             viewerPoetId={viewerPoetId}
           />
-          <HomeFooter compact onNavigate={navigate} viewer={viewer} />
+          <SiteFooter compact />
         </div>
       )}
     </main>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import AdminPage from "./pages/AdminPage";
 import { AuthLoading } from "./pages/AuthCard";
 import ContactPage from "./pages/ContactPage";
@@ -8,6 +8,7 @@ import PoemEditorPage from "./pages/PoemEditorPage";
 import ProfilePage from "./pages/ProfilePage";
 import SignInPage from "./pages/SignInPage";
 import { SessionProvider, useSession } from "./session";
+import { SiteFooter } from "./SiteFooter";
 
 /** Pages for anyone who has signed in, with or without a poet profile. */
 function RequireSession({ children }: { children: ReactNode }) {
@@ -28,6 +29,19 @@ function RequirePoet({ children }: { children: ReactNode }) {
   return children;
 }
 
+/**
+ * The account pages fill the screen above the site footer. /home places the
+ * footer itself, because its reader layout scrolls inside a fixed-height page.
+ */
+function WithFooter() {
+  return (
+    <div className="flex min-h-screen flex-col bg-night">
+      <Outlet />
+      <SiteFooter />
+    </div>
+  );
+}
+
 // The site root, poem, poet, and Poem of the Day pages are server-rendered by
 // the backend; this app owns /home and the account pages below.
 export default function App() {
@@ -36,47 +50,49 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/home" element={<HomePage />} />
-          <Route path="/sign-in" element={<SignInPage />} />
-          <Route
-            path="/account/setup"
-            element={
-              <RequireSession>
-                <ProfilePage />
-              </RequireSession>
-            }
-          />
-          <Route
-            path="/my-poems/new"
-            element={
-              <RequirePoet>
-                <PoemEditorPage />
-              </RequirePoet>
-            }
-          />
-          <Route
-            path="/my-poems/:poemId/edit"
-            element={
-              <RequirePoet>
-                <PoemEditorPage />
-              </RequirePoet>
-            }
-          />
-          <Route
-            path="/contact"
-            element={
-              <RequirePoet>
-                <ContactPage />
-              </RequirePoet>
-            }
-          />
-          <Route
-            path="/admin"
-            element={
-              <RequirePoet>
-                <AdminPage />
-              </RequirePoet>
-            }
-          />
+          <Route element={<WithFooter />}>
+            <Route path="/sign-in" element={<SignInPage />} />
+            <Route
+              path="/account/setup"
+              element={
+                <RequireSession>
+                  <ProfilePage />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="/my-poems/new"
+              element={
+                <RequirePoet>
+                  <PoemEditorPage />
+                </RequirePoet>
+              }
+            />
+            <Route
+              path="/my-poems/:poemId/edit"
+              element={
+                <RequirePoet>
+                  <PoemEditorPage />
+                </RequirePoet>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <RequirePoet>
+                  <ContactPage />
+                </RequirePoet>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RequirePoet>
+                  <AdminPage />
+                </RequirePoet>
+              }
+            />
+          </Route>
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </BrowserRouter>

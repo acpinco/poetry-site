@@ -110,7 +110,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-night px-4 py-10 text-cream sm:py-16">
+    <main className="flex-1 bg-night px-4 py-10 text-cream sm:py-16">
       <div className="mx-auto max-w-5xl">
         <Link
           to="/home"
