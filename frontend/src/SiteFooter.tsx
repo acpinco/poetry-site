@@ -15,10 +15,16 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
   const viewer = session.status === "signed-in";
   return (
     <footer
-      className={`flex shrink-0 items-center justify-between gap-4 border-t border-line-soft bg-panel px-4 py-3 text-xs ${compact ? "" : "sm:px-7"}`}
+      className={`flex shrink-0 items-center gap-4 border-t border-line-soft bg-panel px-4 py-3 text-xs ${compact ? "" : "sm:px-7"}`}
     >
+      <a
+        href={AVOURLABS_URL}
+        className="shrink-0 opacity-80 transition-opacity hover:opacity-100"
+      >
+        <img src={AVOURLABS_LOGO} alt="Avour Labs" className="h-6 w-auto" />
+      </a>
       {/* Server-rendered pages, so plain links rather than client-side routes. */}
-      <nav className="flex items-center gap-4">
+      <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <a href="/" className="text-gold hover:text-gold-light">
           {compact ? "About" : "About Think or Drink Poetry"}
         </a>
@@ -26,22 +32,14 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           All poets
         </a>
       </nav>
-      <div className="flex items-center gap-4">
-        {viewer && (
-          <Link
-            to="/contact"
-            className="border border-line-strong px-3 py-2 uppercase tracking-wider text-parchment hover:border-gold hover:text-gold-light"
-          >
-            Contact Me
-          </Link>
-        )}
-        <a
-          href={AVOURLABS_URL}
-          className="opacity-80 transition-opacity hover:opacity-100"
+      {viewer && (
+        <Link
+          to="/contact"
+          className="border border-line-strong px-3 py-2 uppercase tracking-wider text-parchment hover:border-gold hover:text-gold-light"
         >
-          <img src={AVOURLABS_LOGO} alt="Avour Labs" className="h-6 w-auto" />
-        </a>
-      </div>
+          Contact Me
+        </Link>
+      )}
     </footer>
   );
 }
