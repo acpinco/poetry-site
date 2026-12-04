@@ -97,7 +97,7 @@ describe("account pages", () => {
   it("shows the site footer with the AvourLabs logo link", async () => {
     stubApi({ "/api/auth/me": { status: 401 } });
     openApp("/sign-in");
-    const logo = await screen.findByRole("img", { name: "AvourLabs" });
+    const logo = await screen.findByRole("img", { name: "Avour Labs" });
     expect(logo.closest("a")?.getAttribute("href")).toBe(
       "https://avourlabs.com",
     );

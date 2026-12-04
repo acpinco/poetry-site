@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 import { useSession } from "./session";
 
-/** Served from frontend/public, so the server-rendered pages can use it too. */
-export const AVOURLABS_LOGO = "/avourlabs-logo.svg";
+/** The shared brand asset (repo acpinco/avourlabs-brand); this site is always dark. */
+export const AVOURLABS_LOGO =
+  "https://branding.avourlabs.com/logo/logo-dark.svg";
 export const AVOURLABS_URL = "https://avourlabs.com";
 
 /**
@@ -38,7 +39,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           href={AVOURLABS_URL}
           className="opacity-80 transition-opacity hover:opacity-100"
         >
-          <img src={AVOURLABS_LOGO} alt="AvourLabs" className="h-6 w-auto" />
+          <img src={AVOURLABS_LOGO} alt="Avour Labs" className="h-6 w-auto" />
         </a>
       </div>
     </footer>
