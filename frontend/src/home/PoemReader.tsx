@@ -128,41 +128,6 @@ export function DesktopPoemReader({
   );
 }
 
-export function HomeFooter({
-  compact = false,
-  onNavigate,
-  viewer,
-}: {
-  compact?: boolean;
-  onNavigate: (path: string) => void;
-  viewer: boolean;
-}) {
-  return (
-    <footer
-      className={`flex shrink-0 items-center justify-between gap-4 border-t border-line-soft bg-panel px-4 py-3 text-xs ${compact ? "" : "sm:px-7"}`}
-    >
-      <nav className="flex items-center gap-4">
-        <a href="/" className="text-gold hover:text-gold-light">
-          {compact ? "About" : "About Think or Drink Poetry"}
-        </a>
-        {/* A server-rendered page, so a plain link rather than a client-side route. */}
-        <a href="/poets" className="text-gold hover:text-gold-light">
-          All poets
-        </a>
-      </nav>
-      {viewer && (
-        <button
-          type="button"
-          onClick={() => onNavigate("/contact")}
-          className="border border-line-strong px-3 py-2 uppercase tracking-wider text-parchment hover:border-gold hover:text-gold-light"
-        >
-          Contact Me
-        </button>
-      )}
-    </footer>
-  );
-}
-
 function PoemDetails({
   compact = false,
   navigation,

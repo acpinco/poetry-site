@@ -93,4 +93,14 @@ describe("account pages", () => {
       await screen.findByText(/That sign-in link is invalid or has expired/),
     ).toBeTruthy();
   });
+
+  it("shows the site footer with the AvourLabs logo link", async () => {
+    stubApi({ "/api/auth/me": { status: 401 } });
+    openApp("/sign-in");
+    const logo = await screen.findByRole("img", { name: "AvourLabs" });
+    expect(logo.closest("a")?.getAttribute("href")).toBe(
+      "https://avourlabs.com",
+    );
+    expect(screen.getByRole("link", { name: "All poets" })).toBeTruthy();
+  });
 });

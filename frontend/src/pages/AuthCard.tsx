@@ -93,7 +93,7 @@ export default function AuthCard({
 }) {
   return (
     <main
-      className="min-h-screen flex items-center justify-center px-4 py-16 relative overflow-hidden"
+      className="flex-1 flex items-center justify-center px-4 py-16 relative overflow-hidden"
       style={{
         background:
           "radial-gradient(ellipse at 30% 20%, var(--color-twilight) 0%, var(--color-night) 60%)",
