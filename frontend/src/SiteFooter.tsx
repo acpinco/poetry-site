@@ -19,6 +19,8 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
     >
       <a
         href={AVOURLABS_URL}
+        target="_blank"
+        rel="noopener"
         className="shrink-0 opacity-80 transition-opacity hover:opacity-100"
       >
         <img src={AVOURLABS_LOGO} alt="Avour Labs" className="h-6 w-auto" />

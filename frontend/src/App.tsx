@@ -37,7 +37,10 @@ function WithFooter() {
   return (
     <div className="flex min-h-screen flex-col bg-night">
       <Outlet />
-      <SiteFooter />
+      {/* Pinned like /home's, so it shows without scrolling on long pages. */}
+      <div className="sticky bottom-0 z-10">
+        <SiteFooter />
+      </div>
     </div>
   );
 }
