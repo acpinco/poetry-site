@@ -102,5 +102,8 @@ describe("account pages", () => {
       "https://avourlabs.com",
     );
     expect(screen.getByRole("link", { name: "All poets" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Support" }).getAttribute("href"),
+    ).toBe("https://avourlabs.com/support/?app=poetry");
   });
 });

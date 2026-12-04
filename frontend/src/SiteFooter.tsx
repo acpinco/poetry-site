@@ -5,6 +5,8 @@ import { useSession } from "./session";
 export const AVOURLABS_LOGO =
   "https://branding.avourlabs.com/logo/logo-dark.svg";
 export const AVOURLABS_URL = "https://avourlabs.com";
+/** The Avour Labs support form, with this site already chosen. */
+export const SUPPORT_URL = "https://avourlabs.com/support/?app=poetry";
 
 /**
  * The footer on every page of the React app. The server-rendered pages repeat
@@ -32,6 +34,14 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
         </a>
         <a href="/poets" className="text-gold hover:text-gold-light">
           All poets
+        </a>
+        <a
+          href={SUPPORT_URL}
+          target="_blank"
+          rel="noopener"
+          className="text-gold hover:text-gold-light"
+        >
+          Support
         </a>
       </nav>
       {viewer && (
