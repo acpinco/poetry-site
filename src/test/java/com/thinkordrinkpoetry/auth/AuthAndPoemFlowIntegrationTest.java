@@ -294,6 +294,52 @@ class AuthAndPoemFlowIntegrationTest {
     }
 
     @Test
+    void aPoetCannotPublishTheSamePoemTwice() throws Exception {
+        Cookie session = requestSession("twice@example.com");
+        createPoet(session, "Twice", "Poet");
+        String poem = """
+                {"title":"Echo","poem":"Say it once"}
+                """;
+
+        MvcResult first = mockMvc.perform(post("/api/poems")
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(poem))
+                .andExpect(status().isCreated())
+                .andReturn();
+        mockMvc.perform(post("/api/poems")
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"title":" Echo ","poem":"Say it once"}
+                        """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+
+        // A different poem cannot be edited into a copy of the first, but saving a poem unchanged is fine.
+        MvcResult second = mockMvc.perform(post("/api/poems")
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"title":"Echo","poem":"Say it twice"}
+                        """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String secondId = com.jayway.jsonpath.JsonPath.read(second.getResponse().getContentAsString(), "$.poemId");
+        mockMvc.perform(put("/api/poems/{poemId}", secondId)
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(poem))
+                .andExpect(status().isConflict());
+        String firstId = com.jayway.jsonpath.JsonPath.read(first.getResponse().getContentAsString(), "$.poemId");
+        mockMvc.perform(put("/api/poems/{poemId}", firstId)
+                        .cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(poem))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void unauthenticatedUsersCannotWritePoems() throws Exception {
         mockMvc.perform(post("/api/poems")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -197,6 +197,24 @@ class PublicCatalogIntegrationTest {
     }
 
     @Test
+    void aRemovedDuplicatePermanentlyRedirectsToTheKeptCopy() throws Exception {
+        UUID duplicate = poem(robert, "Road", "Two roads diverged", null);
+        jdbc.update("insert into poem_redirect (old_poem_id, poem_id) values (?, ?)", duplicate, road);
+        jdbc.update("delete from poem where id = ?", duplicate);
+
+        for (String path : new String[] {"/poems/" + duplicate + "/road", "/poems/" + duplicate}) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isMovedPermanently())
+                    .andExpect(redirectedUrl("http://localhost:5173/poems/" + road + "/road"));
+        }
+        mockMvc.perform(get("/sitemap.xml")).andExpect(content().string(not(containsString(duplicate.toString()))));
+
+        // Once the kept copy is gone too, the old id is simply not found.
+        jdbc.update("delete from poem where id = ?", road);
+        mockMvc.perform(get("/poems/{id}/road", duplicate)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void shareImagesArePngCardsThatCacheForADay() throws Exception {
         for (String path :
                 new String[] {"/share.png", "/poems/" + legacyPoem + "/share.png", "/poets/" + maya + "/share.png"}) {

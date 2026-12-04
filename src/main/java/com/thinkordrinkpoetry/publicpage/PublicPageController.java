@@ -7,11 +7,13 @@ import com.thinkordrinkpoetry.discovery.PoemCatalog.PoetSummary;
 import com.thinkordrinkpoetry.discovery.PoemCatalog.RecentPoemSummary;
 import com.thinkordrinkpoetry.discovery.PoemCatalog.SitemapItem;
 import com.thinkordrinkpoetry.discovery.PoemOfTheDayService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.View;
 import org.springframework.web.util.HtmlUtils;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -80,8 +83,17 @@ public class PublicPageController {
     @GetMapping(
             value = {"/poems/{poemId}", "/poems/{poemId}/{slug}"},
             produces = MediaType.TEXT_HTML_VALUE)
-    public String poem(@PathVariable UUID poemId, Model model) {
-        PoemDetail poem = poemById(poemId);
+    public String poem(@PathVariable UUID poemId, Model model, HttpServletRequest request) {
+        Optional<PoemDetail> found = catalog.poem(poemId);
+        if (found.isEmpty()) {
+            // A removed duplicate: send links and search engines to the copy that was kept.
+            PoemDetail moved = catalog.redirectedPoemId(poemId)
+                    .flatMap(catalog::poem)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            request.setAttribute(View.RESPONSE_STATUS_ATTRIBUTE, HttpStatus.MOVED_PERMANENTLY);
+            return "redirect:" + links.poem(moved.poemId(), moved.title());
+        }
+        PoemDetail poem = found.get();
         String canonical = links.poem(poem.poemId(), poem.title());
         model.addAttribute(
                 "meta",

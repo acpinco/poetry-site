@@ -19,8 +19,14 @@ public class PoemService {
 
     @Transactional
     public Poem create(AuthenticatedUser user, PoemRequest request) {
+        UUID poetId = poetId(user);
+        String title = request.title().trim();
+        // A double submit would otherwise publish two identical pages, which search engines treat as duplicates.
+        if (poems.existsByPoetIdAndTitleAndBody(poetId, title, request.poem())) {
+            throw alreadyPublished();
+        }
         // saveAndFlush so the database-assigned timestamps are read back for the response.
-        return poems.saveAndFlush(new Poem(poetId(user), request.title().trim(), request.poem(), null));
+        return poems.saveAndFlush(new Poem(poetId, title, request.poem(), null));
     }
 
     @Transactional(readOnly = true)
@@ -36,7 +42,11 @@ public class PoemService {
     @Transactional
     public Poem update(AuthenticatedUser user, UUID poemId, PoemRequest request) {
         Poem poem = owned(user, poemId);
-        poem.update(request.title().trim(), request.poem());
+        String title = request.title().trim();
+        if (poems.existsByPoetIdAndTitleAndBodyAndIdNot(poem.getPoetId(), title, request.poem(), poemId)) {
+            throw alreadyPublished();
+        }
+        poem.update(title, request.poem());
         poems.flush();
         return poem;
     }
@@ -49,6 +59,10 @@ public class PoemService {
     private Poem owned(AuthenticatedUser user, UUID poemId) {
         return poems.findByIdAndPoetId(poemId, poetId(user))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private static ResponseStatusException alreadyPublished() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "You have already published this poem.");
     }
 
     private static UUID poetId(AuthenticatedUser user) {

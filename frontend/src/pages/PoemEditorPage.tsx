@@ -53,7 +53,9 @@ export default function PoemEditorPage() {
       setError(
         reason instanceof ApiError && reason.status === 429
           ? reason.message
-          : "Your poem could not be saved. Please try again.",
+          : reason instanceof ApiError && reason.status === 409
+            ? "You have already published this poem, with the same title and words."
+            : "Your poem could not be saved. Please try again.",
       );
     } finally {
       setSaving(false);

@@ -108,6 +108,12 @@ public class PoemCatalog {
         return first(jdbc.query("select * from poem_listing where poem_id = ?", POEM_DETAIL, poemId));
     }
 
+    /** The poem an old, removed poem id now redirects to, if any. */
+    public Optional<UUID> redirectedPoemId(UUID oldPoemId) {
+        return first(
+                jdbc.queryForList("select poem_id from poem_redirect where old_poem_id = ?", UUID.class, oldPoemId));
+    }
+
     /** A poet's poems, most recently edited first, for the reading sidebar. */
     public List<PoemSummary> poemsByPoet(UUID poetId) {
         return jdbc.query(
